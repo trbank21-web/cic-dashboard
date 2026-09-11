@@ -117,7 +117,7 @@
   </div>
 
   <script>
-    // 💡 ลิงก์ API ของคุณถูกฝังไว้ตรงนี้เรียบร้อยแล้ว
+    // 💡 ลิงก์ API ของคุณ ถูกฝังไว้ตรงนี้พร้อมเติม ?api=true แล้วครับ
     const API_URL = "https://script.google.com/macros/s/AKfycbz6ovctsNOjD30izA6ojHIGhpRznRyRamFzH78eD9urYESVsyd36f2P7oP9F8d8uw4U1Q/exec?api=true"; 
 
     let allData = [];
@@ -128,13 +128,26 @@
     const headerNames = ['Dept No.', 'CIC No.', 'ประเภททรัพย์สิน', 'สถานะ', 'ชื่อ-นามสกุล', 'โรงงาน', 'แผนก', 'สถานที่', 'รายการทรัพย์สิน', 'จำนวน', 'สาเหตุ'];
     const dataKeys = ['Dept No.', 'CIC No.', 'ประเภททรัพย์สิน', 'สถานะ', 'ชื่อ-นามสกุล', 'โรงงาน', 'แผนก', 'สถานที่', 'รายการทรัพย์สิน', 'จำนวน', 'สาเหตุการทำ CIC'];
 
+    // 💡 ฟังก์ชันพยายามดึงข้อมูลอัตโนมัติ (ถ้าเซิร์ฟเวอร์ตอบช้า จะลองใหม่ 3 ครั้ง)
+    async function fetchWithRetry(url, retries = 3) {
+      for (let i = 0; i < retries; i++) {
+        try {
+          const response = await fetch(url, { redirect: 'follow' });
+          if (!response.ok) throw new Error('เชื่อมต่อขัดข้อง');
+          return await response.json();
+        } catch (err) {
+          if (i === retries - 1) throw err; 
+          console.log(`พยายามดึงข้อมูลครั้งที่ ${i + 1} ไม่สำเร็จ... กำลังลองใหม่`);
+          await new Promise(resolve => setTimeout(resolve, 1000)); // รอ 1 วิแล้วลองใหม่
+        }
+      }
+    }
+
     window.onload = async function() {
       try {
-        // ดึงข้อมูลข้ามระบบจาก Google ไปหา Netlify
-        const response = await fetch(API_URL);
-        const data = await response.json();
+        // ใช้ฟังก์ชันแบบ Retry 
+        const data = await fetchWithRetry(API_URL, 3);
         
-        // ถ้าดึงสำเร็จ ให้เอาข้อมูลมาประมวลผลต่อ
         allData = data;
         currentFilteredData = data;
         document.getElementById('lastUpdatedText').innerText = getDisplayTimestamp();
@@ -143,7 +156,7 @@
         document.getElementById('loadingScreen').style.display = 'none';
 
       } catch (error) {
-        document.getElementById('loadingScreen').innerHTML = "เชื่อมต่อข้อมูลไม่สำเร็จ โปรดตรวจสอบลิงก์ API อีกครั้ง";
+        document.getElementById('loadingScreen').innerHTML = "ระบบหลังบ้านหนาแน่น โปรดรีเฟรชหน้าจอ (F5) อีกครั้ง";
         console.error("Error Fetching Data: ", error);
       }
     };
@@ -151,8 +164,8 @@
     function getDisplayTimestamp() {
       let now = new Date();
       if (now.getHours() < 3) { now.setDate(now.getDate() - 1); }
-      let day = now.getDate();
-      let month = now.getMonth() + 1;
+      let day = String(now.getDate()).padStart(2, '0');
+      let month = String(now.getMonth() + 1).padStart(2, '0');
       let year = now.getFullYear();
       return `อัปเดตข้อมูล ล่าสุด: ${day}/${month}/${year} 03:00:00`;
     }
