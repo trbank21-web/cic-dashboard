@@ -1,7 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CIC Dashboard</title>
   <style>
     :root {
@@ -9,48 +11,214 @@
       --bg-light: #f8f9fa;
       --text-dark: #333;
       --border-color: #ddd;
-      --group-color-1: #ffffff; 
-      --group-color-2: #e9ecef; 
+
+      --group-color-1: #ffffff;
+      --group-color-2: #e9ecef;
     }
-    body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg-light); color: var(--text-dark); margin: 0; padding: 0; }
-    .navbar { background-color: var(--primary-orange); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar {
+      background-color: var(--primary-orange);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
     .navbar h2 { margin: 0; font-size: 1.5rem; }
     .navbar span { font-size: 0.9rem; }
+
     .container { padding: 20px; max-width: 98%; margin: auto; }
-    #controlsSection { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
-    .search-box { padding: 10px 15px; border: 1px solid var(--border-color); border-radius: 20px; width: 300px; font-size: 1rem; outline: none; }
+
+    #controlsSection {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .search-box {
+      padding: 10px 15px;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      width: 300px;
+      font-size: 1rem;
+      outline: none;
+    }
     .search-box:focus { border-color: var(--primary-orange); }
-    .filter-group select { padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 5px; font-size: 1rem; }
-    .summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
-    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; border: 1px solid var(--border-color); }
+
+    .filter-group select {
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    /* 💡 กลุ่มปุ่มภาพรวมสถานะ + ตัวจัดกลุ่มข้อมูล */
+    .control-right {
+      display: flex;
+      align-items: center;
+      gap: 80px;
+    }
+
+    .overview-btn {
+      background-color: var(--primary-orange);
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .overview-btn:hover {
+      background-color: #e86c00;
+      transform: scale(1.03);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      text-align: center;
+      border: 1px solid var(--border-color);
+    }
     .card h3 { margin: 0 0 10px 0; font-size: 1.1rem; color: #555; }
     .card .count { font-size: 1.5rem; font-weight: bold; color: var(--primary-orange); margin-bottom: 15px; }
-    .card button { background-color: white; color: var(--primary-orange); border: 1px solid var(--primary-orange); padding: 8px 15px; border-radius: 5px; cursor: pointer; transition: 0.2s; }
+    .card button {
+      background-color: white;
+      color: var(--primary-orange);
+      border: 1px solid var(--primary-orange);
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
     .card button:hover { background-color: var(--primary-orange); color: white; }
+
     #detailSection { display: none; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
     .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
     .detail-header h3 { margin: 0; color: var(--primary-orange); }
-    .btn-back { background-color: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+    .btn-back {
+      background-color: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;
+    }
     .btn-back:hover { background-color: #5a6268; }
-    .table-responsive { overflow-x: auto; overflow-y: auto; max-height: 65vh; border: 1px solid var(--border-color); border-radius: 5px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1100px; font-size: 0.9rem; }
-    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-color); }
-    th { background-color: var(--primary-orange); color: white; cursor: pointer; user-select: none; white-space: nowrap; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 2px -1px rgba(0,0,0,0.2); }
+
+    .table-responsive {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 65vh;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1100px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: var(--primary-orange);
+      color: white;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 2px -1px rgba(0,0,0,0.2);
+    }
     th:hover { background-color: #e86c00; }
+
     .sort-icon { float: right; margin-left: 10px; font-size: 0.8rem; }
     .sort-inactive { opacity: 0.4; }
     .sort-active { opacity: 1; font-weight: bold; }
-    #loadingScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; color: var(--primary-orange); z-index: 9999; }
-    .btn-view { background-color: var(--primary-orange); color: white; border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; white-space: nowrap; transition: 0.2s; }
+
+    #loadingScreen {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(255,255,255,0.9); display: flex; justify-content: center; align-items: center;
+      font-size: 1.5rem; color: var(--primary-orange); z-index: 9999;
+    }
+
+    /* 💡 V.2 สไตล์สำหรับปุ่มและหน้าต่างป๊อปอัป (Modal) */
+    .btn-view {
+      background-color: var(--primary-orange); color: white;
+      border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer;
+      font-size: 0.85rem; white-space: nowrap; transition: 0.2s;
+    }
     .btn-view:hover { background-color: #e86c00; transform: scale(1.05); }
-    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
-    .modal-content { background-color: #fff; padding: 25px; border-radius: 12px; width: 90%; max-width: 600px; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
-    .close { position: absolute; top: 15px; right: 20px; font-size: 1.8rem; font-weight: bold; cursor: pointer; color: #aaa; }
+
+    .modal {
+      display: none; position: fixed; z-index: 1000; left: 0; top: 0;
+      width: 100%; height: 100%; background-color: rgba(0,0,0,0.6);
+      align-items: center; justify-content: center;
+    }
+    .modal-content {
+      background-color: #fff; padding: 25px; border-radius: 12px;
+      width: 90%; max-width: 600px; max-height: 85vh; overflow-y: auto;
+      position: relative; box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+    .close {
+      position: absolute; top: 15px; right: 20px; font-size: 1.8rem;
+      font-weight: bold; cursor: pointer; color: #aaa;
+    }
     .close:hover { color: #333; }
     .detail-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
     .detail-row { display: flex; border-bottom: 1px dashed #ddd; padding-bottom: 8px; }
     .detail-label { font-weight: 600; width: 40%; color: #555; }
     .detail-value { width: 60%; color: #222; word-break: break-word; }
+
+    /* 💡 สไตล์สำหรับ Contact & Developer Footer */
+    .footer-contact {
+      position: fixed;
+      bottom: 35px; /* ลอยสูงขึ้นมาหนีจากปุ่ม Developer */
+      left: 20px;
+      z-index: 990;
+      font-size: 0.85rem;
+      color: #777;
+    }
+    .dev-btn {
+      position: fixed;
+      bottom: 5px; /* อยู่ล่างสุด */
+      left: 20px;
+      z-index: 990;
+      font-size: 0.65rem;
+      color: #999;
+      cursor: pointer;
+      opacity: 0.03; /* จางมาก แทบมองไม่เห็น */
+      user-select: none;
+    }
+    .dev-btn:hover {
+      opacity: 0.2; /* สว่างขึ้นนิดหน่อยเวลาชี้เป้าเจอ */
+    }
   </style>
 </head>
 <body>
@@ -63,20 +231,32 @@
   </nav>
 
   <div class="container">
+
     <div id="controlsSection" class="controls">
       <input type="text" id="globalSearch" class="search-box" placeholder="พิมพ์ 3 ตัวอักษรเพื่อค้นหา..." oninput="handleSearch()">
-      <div class="filter-group" id="filterGroup">
-        <label>จัดกลุ่มข้อมูลตาม: </label>
-        <select id="groupBySelect" onchange="renderCards()">
-          <option value="แผนก">แผนก</option>
-          <option value="ประเภททรัพย์สิน">ประเภททรัพย์สิน</option>
-          <option value="สถานะ">สถานะ</option>
-          <option value="โรงงาน">โรงงาน</option>
-          <option value="ชื่อ-นามสกุล">ชื่อ-นามสกุล</option>
-        </select>
+
+      <div class="control-right">
+
+        <button class="overview-btn" onclick="openOverviewLink()">
+          ภาพรวมสถานะ ตามวันที่
+        </button>
+
+        <div class="filter-group" id="filterGroup">
+          <label>จัดกลุ่มข้อมูลตาม: </label>
+          <select id="groupBySelect" onchange="renderCards()">
+            <option value="แผนก">แผนก</option>
+            <option value="ประเภททรัพย์สิน">ประเภททรัพย์สิน</option>
+            <option value="สถานะ">สถานะ</option>
+            <option value="โรงงาน">โรงงาน</option>
+            <option value="ชื่อ-นามสกุล">ชื่อ-นามสกุล</option>
+          </select>
+        </div>
+
       </div>
     </div>
+
     <div id="summarySection" class="summary-grid"></div>
+
     <div id="detailSection">
       <div class="detail-header">
         <h3 id="detailTitle">รายละเอียด</h3>
@@ -97,6 +277,7 @@
               <th onclick="sortTable(8)">รายการทรัพย์สิน</th>
               <th onclick="sortTable(9)">จำนวน</th>
               <th onclick="sortTable(10)">สาเหตุ</th>
+              <!-- 💡 V.2 หัวตารางสำหรับปุ่มกด -->
               <th style="cursor: default; background-color: #e86c00;">ข้อมูลเชิงลึก</th>
             </tr>
           </thead>
@@ -106,6 +287,7 @@
     </div>
   </div>
 
+  <!-- 💡 V.2 โครงสร้างหน้าต่างป๊อปอัป (Modal) -->
   <div id="rowModal" class="modal">
     <div class="modal-content">
       <span class="close" onclick="closeRowModal()">&times;</span>
@@ -116,120 +298,188 @@
     </div>
   </div>
 
+  <!-- 💡 Contact & Developer Footer -->
+  <div class="footer-contact">Contact : cictspkl2025@gmail.com</div>
+  <div class="dev-btn" onclick="devAction()">Developer</div>
+
   <script>
-    // 💡 ลิงก์ API ของคุณ ถูกฝังไว้ตรงนี้พร้อมเติม ?api=true แล้วครับ
-    const API_URL = "https://script.google.com/macros/s/AKfycbz6ovctsNOjD30izA6ojHIGhpRznRyRamFzH78eD9urYESVsyd36f2P7oP9F8d8uw4U1Q/exec?api=true"; 
+    // 💡 Hybrid V2: URL ของ Apps Script Web App (ใช้เมื่อเปิดผ่าน Netlify)
+    const API_BASE = "https://script.google.com/macros/s/AKfycbz6ovctsNOjD30izA6ojHIGhpRznRyRamFzH78eD9urYESVsyd36f2P7oP9F8d8uw4U1Q/exec";
+
+    // 💡 ตรวจว่าเปิดผ่าน Apps Script (true) หรือ Netlify (false)
+    const IS_GAS = !!(typeof google !== "undefined" && google.script && google.script.run);
+
+    // 💡 Netlify ไม่แสดงปุ่ม Developer (ซ่อนทันที ไม่ต้องรอโหลดหน้าเสร็จ)
+    if (!IS_GAS) {
+      const devBtn = document.querySelector('.dev-btn');
+      if (devBtn) { devBtn.style.display = 'none'; }
+    }
 
     let allData = [];
     let currentFilteredData = [];
-    let currentSortCol = 1; 
-    let sortDirection = 1; 
 
+    let currentSortCol = 1;
+    let sortDirection = 1;
     const headerNames = ['Dept No.', 'CIC No.', 'ประเภททรัพย์สิน', 'สถานะ', 'ชื่อ-นามสกุล', 'โรงงาน', 'แผนก', 'สถานที่', 'รายการทรัพย์สิน', 'จำนวน', 'สาเหตุ'];
     const dataKeys = ['Dept No.', 'CIC No.', 'ประเภททรัพย์สิน', 'สถานะ', 'ชื่อ-นามสกุล', 'โรงงาน', 'แผนก', 'สถานที่', 'รายการทรัพย์สิน', 'จำนวน', 'สาเหตุการทำ CIC'];
 
-    // 💡 ฟังก์ชันพยายามดึงข้อมูลอัตโนมัติ (ถ้าเซิร์ฟเวอร์ตอบช้า จะลองใหม่ 3 ครั้ง)
-    async function fetchWithRetry(url, retries = 3) {
-      for (let i = 0; i < retries; i++) {
-        try {
-          const response = await fetch(url, { redirect: 'follow' });
-          if (!response.ok) throw new Error('เชื่อมต่อขัดข้อง');
-          return await response.json();
-        } catch (err) {
-          if (i === retries - 1) throw err; 
-          console.log(`พยายามดึงข้อมูลครั้งที่ ${i + 1} ไม่สำเร็จ... กำลังลองใหม่`);
-          await new Promise(resolve => setTimeout(resolve, 1000)); // รอ 1 วิแล้วลองใหม่
-        }
-      }
-    }
-
-    window.onload = async function() {
-      try {
-        // ใช้ฟังก์ชันแบบ Retry 
-        const data = await fetchWithRetry(API_URL, 3);
-        
-        allData = data;
-        currentFilteredData = data;
-        document.getElementById('lastUpdatedText').innerText = getDisplayTimestamp();
-        renderCards();
-        sortTable(1, true); 
-        document.getElementById('loadingScreen').style.display = 'none';
-
-      } catch (error) {
-        document.getElementById('loadingScreen').innerHTML = "ระบบหลังบ้านหนาแน่น โปรดรีเฟรชหน้าจอ (F5) อีกครั้ง";
-        console.error("Error Fetching Data: ", error);
+    window.onload = function() {
+      if (IS_GAS) {
+        google.script.run
+          .withSuccessHandler(loadSuccess)
+          .withFailureHandler(loadFail)
+          .getDashboardData();
+      } else {
+        fetch(API_BASE + "?api=true")
+          .then(response => response.json())
+          .then(loadSuccess)
+          .catch(loadFail);
       }
     };
+
+    function loadSuccess(data) {
+      // ถ้า API ส่ง error กลับมา (ไม่ใช่รายการข้อมูล) ให้แสดงข้อความผิดพลาด
+      if (!Array.isArray(data)) {
+        loadFail(data && data.error ? data.error : data);
+        return;
+      }
+
+      allData = data;
+      currentFilteredData = data;
+      document.getElementById('lastUpdatedText').innerText = getDisplayTimestamp();
+      renderCards();
+
+      sortTable(1, true);
+
+      document.getElementById('loadingScreen').style.display = 'none';
+    }
+
+    function loadFail(error) {
+      console.error(error);
+      document.getElementById('loadingScreen').innerHTML = "เกิดข้อผิดพลาดในการเชื่อมต่อข้อมูล";
+    }
 
     function getDisplayTimestamp() {
       let now = new Date();
       if (now.getHours() < 3) { now.setDate(now.getDate() - 1); }
-      let day = String(now.getDate()).padStart(2, '0');
-      let month = String(now.getMonth() + 1).padStart(2, '0');
+      let day = now.getDate();
+      let month = now.getMonth() + 1;
       let year = now.getFullYear();
-      return `อัปเดตข้อมูล ล่าสุด: ${day}/${month}/${year} 03:00:00`;
+      return `อัปเดตข้อมูล ล่าสุด: day/{month}/${year} 03:00:00`;
     }
 
     function renderCards() {
       const groupBy = document.getElementById('groupBySelect').value;
       const summary = {};
+
       allData.forEach(row => {
         const key = row[groupBy] && row[groupBy].trim() !== "" ? row[groupBy] : 'ไม่ระบุ';
         summary[key] = (summary[key] || 0) + 1;
       });
+
       const sortedKeys = Object.keys(summary).sort((a, b) => {
-        if (a === 'ไม่ระบุ') return 1; if (b === 'ไม่ระบุ') return -1;
+        if (a === 'ไม่ระบุ') return 1;
+        if (b === 'ไม่ระบุ') return -1;
         return a.localeCompare(b, 'th', { numeric: true });
       });
+
       let html = '';
       sortedKeys.forEach(key => {
-        html += `<div class="card"><h3>${key}</h3><div class="count">${summary[key]} รายการ</div><button onclick="showDetails('${groupBy}', '${key}')">ดูรายละเอียด</button></div>`;
+        html += `
+          <div class="card">
+            <h3>${key}</h3>
+            <div class="count">${summary[key]} รายการ</div>
+            <button onclick="showDetails('groupBy','{key}')">ดูรายละเอียด</button>
+          </div>
+        `;
       });
       document.getElementById('summarySection').innerHTML = html;
     }
 
     function renderTable(dataArray) {
-      let html = ''; let currentGroupValue = null; let isColor1 = true;
+      let html = '';
+      let currentGroupValue = null;
+      let isColor1 = true;
+
       dataArray.forEach((row, index) => {
         let deptNo = String(row['Dept No.'] || '').trim();
-        if (deptNo !== currentGroupValue) { isColor1 = !isColor1; currentGroupValue = deptNo; }
+
+        if (deptNo !== currentGroupValue) {
+          isColor1 = !isColor1;
+          currentGroupValue = deptNo;
+        }
+
         let bgColor = isColor1 ? "var(--group-color-1)" : "var(--group-color-2)";
+
         let factory = String(row['โรงงาน'] || '').trim();
-        if (factory === 'บริษัท ไทยซัมมิท พีเคเค เอนจิเนียริง จำกัด' || factory.includes('เอนจิเนียริง')) { factory = 'TSPK-E'; } 
-        else if (factory === 'บริษัท ไทยซัมมิท พีเคเค จำกัด' || factory.includes('พีเคเค จำกัด')) { factory = 'TSPK-L'; }
-        
+        if (factory === 'บริษัท ไทยซัมมิท พีเคเค เอนจิเนียริง จำกัด' || factory.includes('เอนจิเนียริง')) {
+          factory = 'TSPK-E';
+        } else if (factory === 'บริษัท ไทยซัมมิท พีเคเค จำกัด' || factory.includes('พีเคเค จำกัด')) {
+          factory = 'TSPK-L';
+        }
+
         html += `<tr style="background-color: ${bgColor};">
-          <td>${row['Dept No.'] || ''}</td><td>${row['CIC No.'] || ''}</td><td>${row['ประเภททรัพย์สิน'] || ''}</td>
-          <td>${row['สถานะ'] || ''}</td><td>${row['ชื่อ-นามสกุล'] || ''}</td><td>${factory}</td>
-          <td>${row['แผนก'] || ''}</td><td>${row['สถานที่'] || ''}</td><td>${row['รายการทรัพย์สิน'] || ''}</td>
-          <td>${row['จำนวน'] || ''}</td><td>${row['สาเหตุการทำ CIC'] || ''}</td>
-          <td style="text-align:center;"><button class="btn-view" onclick="openRowModal(${index})">🔍 ข้อมูล</button></td>
+          <td>${row['Dept No.'] || ''}</td>
+          <td>${row['CIC No.'] || ''}</td>
+          <td>${row['ประเภททรัพย์สิน'] || ''}</td>
+          <td>${row['สถานะ'] || ''}</td>
+          <td>${row['ชื่อ-นามสกุล'] || ''}</td>
+          <td>${factory}</td>
+          <td>${row['แผนก'] || ''}</td>
+          <td>${row['สถานที่'] || ''}</td>
+          <td>${row['รายการทรัพย์สิน'] || ''}</td>
+          <td>${row['จำนวน'] || ''}</td>
+          <td>${row['สาเหตุการทำ CIC'] || ''}</td>
+          <!-- 💡 V.2 ปุ่มเปิดแคปซูลข้อมูล -->
+          <td style="text-align:center;">
+            <button class="btn-view" onclick="openRowModal(${index})">🔍 ข้อมูล</button>
+          </td>
         </tr>`;
       });
       document.getElementById('tableBody').innerHTML = html;
     }
 
+    // 💡 V.2 ฟังก์ชันเปิดหน้าต่างป๊อปอัปและแกะแคปซูล
     function openRowModal(index) {
       const row = currentFilteredData[index];
       let rawJsonStr = row['RawData_JSON'];
       let detailObj = {};
+
+      // แกะแคปซูล (ถ้ามี)
       if (rawJsonStr && rawJsonStr.trim() !== "" && rawJsonStr !== "undefined") {
-        try { detailObj = JSON.parse(rawJsonStr); } catch(e) { for(let k of dataKeys) { detailObj[k] = row[k]; } }
-      } else { for(let k of dataKeys) { detailObj[k] = row[k]; } }
+        try {
+          detailObj = JSON.parse(rawJsonStr);
+        } catch(e) {
+          for(let k of dataKeys) { detailObj[k] = row[k]; }
+        }
+      } else {
+        // สำหรับข้อมูลเก่าที่ยังไม่มีแคปซูล
+        for(let k of dataKeys) { detailObj[k] = row[k]; }
+      }
+
+      // วาดข้อมูลลงในป๊อปอัปแบบ 2 ฝั่ง
       let html = '<div class="detail-grid">';
       for (let key in detailObj) {
-        if (key === 'RawData_JSON') continue; 
+        if (key === 'RawData_JSON') continue; // ไม่โชว์ก้อนโค้ด
+
         let val = String(detailObj[key] || '').trim();
+        // โชว์เฉพาะช่องที่มีข้อมูลเท่านั้น
         if (val !== '' && val !== 'undefined') {
-          html += `<div class="detail-row"><div class="detail-label">${key}</div><div class="detail-value">${val}</div></div>`;
+          html += `<div class="detail-row">
+                     <div class="detail-label">${key}</div>
+                     <div class="detail-value">${val}</div>
+                   </div>`;
         }
       }
       html += '</div>';
+
       document.getElementById('modalBody').innerHTML = html;
       document.getElementById('rowModal').style.display = 'flex';
     }
 
-    function closeRowModal() { document.getElementById('rowModal').style.display = 'none'; }
+    function closeRowModal() {
+      document.getElementById('rowModal').style.display = 'none';
+    }
 
     function handleSearch() {
       const val = document.getElementById('globalSearch').value.toLowerCase();
@@ -237,10 +487,17 @@
         document.getElementById('summarySection').style.display = 'none';
         document.getElementById('detailSection').style.display = 'block';
         document.getElementById('detailTitle').innerText = 'ผลการค้นหา: ' + val;
+
         document.getElementById('filterGroup').style.display = 'none';
-        currentFilteredData = allData.filter(row => Object.values(row).some(v => String(v).toLowerCase().includes(val)));
-        sortTable(currentSortCol, false, true); 
-      } else if (val.length === 0) { goBack(); }
+
+        currentFilteredData = allData.filter(row => {
+          return Object.values(row).some(v => String(v).toLowerCase().includes(val));
+        });
+
+        sortTable(currentSortCol, false, true);
+      } else if (val.length === 0) {
+        goBack();
+      }
     }
 
     function showDetails(column, value) {
@@ -248,20 +505,25 @@
       document.getElementById('detailSection').style.display = 'block';
       document.getElementById('detailTitle').innerText = 'รายละเอียด: ' + value;
       document.getElementById('globalSearch').value = '';
+
       document.getElementById('controlsSection').style.display = 'none';
+
       currentFilteredData = allData.filter(row => {
         let cellValue = row[column] ? row[column].trim() : 'ไม่ระบุ';
         return cellValue === value;
       });
-      sortTable(1, true); 
+
+      sortTable(1, true);
     }
 
     function goBack() {
       document.getElementById('globalSearch').value = '';
       document.getElementById('detailSection').style.display = 'none';
       document.getElementById('summarySection').style.display = 'grid';
+
       document.getElementById('controlsSection').style.display = 'flex';
       document.getElementById('filterGroup').style.display = 'block';
+
       currentFilteredData = allData;
     }
 
@@ -270,8 +532,8 @@
       ths.forEach((th, index) => {
         if (index === currentSortCol) {
           const arrow = sortDirection === 1 ? '▲' : '▼';
-          th.innerHTML = `${headerNames[index]} <span class="sort-icon sort-active">${arrow}</span>`;
-        } else if (index < headerNames.length) { 
+          th.innerHTML = `headerNames[index]<spanclass="sort-iconsort-active">{arrow}</span>`;
+        } else if (index < headerNames.length) {
           th.innerHTML = `${headerNames[index]} <span class="sort-icon sort-inactive">↕</span>`;
         }
       });
@@ -279,16 +541,97 @@
 
     function sortTable(colIndex, forceAsc = false, keepDirection = false) {
       const column = dataKeys[colIndex];
-      if (forceAsc) { sortDirection = 1; } else if (!keepDirection) {
-        if (currentSortCol === colIndex) { sortDirection *= -1; } else { sortDirection = 1; }
+
+      if (forceAsc) {
+        sortDirection = 1;
+      } else if (!keepDirection) {
+        if (currentSortCol === colIndex) {
+          sortDirection *= -1;
+        } else {
+          sortDirection = 1;
+        }
       }
+
       currentSortCol = colIndex;
+
       currentFilteredData.sort((a, b) => {
-        let valA = String(a[column] || ''); let valB = String(b[column] || '');
+        let valA = String(a[column] || '');
+        let valB = String(b[column] || '');
         return valA.localeCompare(valB, 'th', { numeric: true }) * sortDirection;
       });
-      renderTable(currentFilteredData); updateSortIcons(); 
+
+      renderTable(currentFilteredData);
+      updateSortIcons();
+    }
+
+    // 💡 เปิดลิงก์ "ภาพรวมสถานะ ตามวันที่" จาก ชีต12!B2 (ใช้ได้ทั้ง 2 ระบบ)
+    function openOverviewLink() {
+      if (IS_GAS) {
+        google.script.run
+          .withSuccessHandler(function(url) {
+            if (!url || url.trim() === "") {
+              alert("ไม่พบลิงก์ใน ชีต12!B2");
+              return;
+            }
+            window.open(url, "_blank");
+          })
+          .withFailureHandler(function() {
+            alert("ไม่สามารถดึงลิงก์จาก ชีต12!B2 ได้");
+          })
+          .getOverviewLink();
+        return;
+      }
+
+      // Netlify: เปิดแท็บเปล่าทันทีตอนกดปุ่ม เพื่อไม่ให้เบราว์เซอร์บล็อกป๊อปอัป
+      const newTab = window.open("", "_blank");
+      if (newTab) { newTab.opener = null; }
+
+      fetch(API_BASE + "?overview=true")
+        .then(response => response.json())
+        .then(result => {
+          if (result.error) { throw new Error(result.error); }
+
+          const url = String(result.url || "").trim();
+          if (url === "") {
+            if (newTab) { newTab.close(); }
+            alert("ไม่พบลิงก์ภาพรวมสถานะ");
+            return;
+          }
+
+          if (newTab) {
+            newTab.location.href = url;
+          } else {
+            window.location.href = url; // กรณีแท็บใหม่ถูกบล็อก ให้เปิดในหน้าเดิม
+          }
+        })
+        .catch(error => {
+          console.error(error);
+          if (newTab) { newTab.close(); }
+          alert("ไม่สามารถดึงลิงก์ภาพรวมสถานะได้");
+        });
+    }
+
+    // 💡 ฟังก์ชันทำงานเมื่อกดปุ่มลับ Developer
+    function devAction() {
+      if (!IS_GAS) return; // Netlify ไม่อนุญาตให้ runMasterProcess()
+
+      const loader = document.getElementById('loadingScreen');
+      loader.innerHTML = "กำลังอัปเดตข้อมูล Master DB กรุณารอสักครู่...";
+      loader.style.display = 'flex';
+
+      google.script.run
+        .withSuccessHandler(function() {
+          alert("อัปเดตข้อมูลสำเร็จแล้ว!");
+          location.reload();
+        })
+        .withFailureHandler(function(error) {
+          alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+          loader.style.display = 'none';
+        })
+        .runMasterProcess();
     }
   </script>
 </body>
 </html>
+
+
