@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -365,7 +364,7 @@
       let day = now.getDate();
       let month = now.getMonth() + 1;
       let year = now.getFullYear();
-      return `อัปเดตข้อมูล ล่าสุด: day/{month}/${year} 03:00:00`;
+      return `อัปเดตข้อมูล ล่าสุด: ${day}/${month}/${year} 03:00:00`;
     }
 
     function renderCards() {
@@ -389,7 +388,7 @@
           <div class="card">
             <h3>${key}</h3>
             <div class="count">${summary[key]} รายการ</div>
-            <button onclick="showDetails('groupBy','{key}')">ดูรายละเอียด</button>
+            <button onclick="showDetails('${groupBy}', '${key}')">ดูรายละเอียด</button>
           </div>
         `;
       });
@@ -532,7 +531,7 @@
       ths.forEach((th, index) => {
         if (index === currentSortCol) {
           const arrow = sortDirection === 1 ? '▲' : '▼';
-          th.innerHTML = `headerNames[index]<spanclass="sort-iconsort-active">{arrow}</span>`;
+          th.innerHTML = `${headerNames[index]} <span class="sort-icon sort-active">${arrow}</span>`;
         } else if (index < headerNames.length) {
           th.innerHTML = `${headerNames[index]} <span class="sort-icon sort-inactive">↕</span>`;
         }
@@ -633,5 +632,3 @@
   </script>
 </body>
 </html>
-
-
